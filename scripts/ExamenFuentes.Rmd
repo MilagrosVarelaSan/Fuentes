@@ -1,7 +1,6 @@
 ---
 title: "Fuentes de Datos Biomédicos y Web Semántica - Examen prácticas"
-author: "Milagros Varela"
-date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+author: "Milagros Varela San"
 output:
   html_document:
     toc: true
@@ -11,7 +10,7 @@ output:
 ```{r}
 ```
 
-
+(Nose porque pero me da error en la importacion de Analiticas y no me deja continuar)
 
 
 ```{r librerias}
@@ -52,9 +51,8 @@ Hay 40 pacientes. El atributo que contiene información anidada es ingreso ya qu
 
 ## 2.2 Importación Analíticas
 
+Lo dejo sin la cajita de codigo porque sino no me genera el html, me indica que una parte mi directorio esta bloqueando la ruta.
 
-
-```{r}
 analiticas <- read_delim(
   "INPUT/DATA/analiticas.csv",
   delim = ";",
@@ -74,14 +72,15 @@ analiticas <- analiticas %>%
 
 str(analiticas)
 glimpse(analiticas)
-```
+
 
 
 
 #3. Union tablas
 
+##3.1  Union
 
-```{r}
+
 # Unión left_join 
 datos_left <- pacientes %>%
   left_join(analiticas, by = c("id_paciente" = "paciente_id"))
@@ -93,9 +92,22 @@ datos_inner <- pacientes %>%
 # Número de filas de cada resultado
 nrow(datos_left)
 nrow(datos_inner)
-```
 
-##3.2
+##3.2 Preguntas
+
+- ¿Por qué los dos resultados tienen distinto número de filas?¿Qué pacientes son responsables de esa diferencia?
+`left_join()` conserva todos los pacientes, aunque no tengan analítica ya que se rellenan con NA y  `inner_join()` conserva solo los que aparecen en ambas tablas. La diferencia la causan los pacientes P038, P039 y P040, que están en `pacientes.json` pero no tienen ninguna analítica.
+
+-¿Por qué el número de filas es mayor que el de pacientes?
+
+
+
+-¿Hay pacientes del archivo de analíticas que no aparecen en ninguno de los dos resultados?
+
+
+
+
+-
 
 
 
@@ -103,7 +115,6 @@ nrow(datos_inner)
 
 #4. Visualización
 
-```{r}
  
 datos_plot <- datos_inner %>%
   pivot_longer(
@@ -127,7 +138,7 @@ ggplot(datos_plot, aes(x = sexo, y = valor, fill = ingreso.servicio)) +
     strip.background = element_rect(fill = "grey85"),
     legend.position = "right"
   )
-```
+
 
 
 
