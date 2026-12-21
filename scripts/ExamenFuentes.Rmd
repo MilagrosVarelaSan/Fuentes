@@ -1,5 +1,32 @@
 ---
 title: "ExamenFuentes"
+author: Milagros Varela San
 output: html_document
 ---
+
+```{r}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)   
+library(jsonlite)    
+library(tidyjson) 
+
+
+```
+
+
+PREGUNTA 2
+
+2.1- Importar archivo 'pacientes.json'
+
+```{r}
+pacientes<-fromJSON("../INPUT/pacientes.json", simplifyVector = FALSE)
+
+```
+
+
+
+```{r}
+
+```
+
 
