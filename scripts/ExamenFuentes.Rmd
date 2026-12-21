@@ -1,32 +1,109 @@
 ---
-title: "ExamenFuentes"
-author: Milagros Varela San
-output: html_document
+title: "Fuentes de Datos Biomédicos y Web Semántica - Examen prácticas"
+author: "Milagros Varela"
+date: "`r format(Sys.Date(), '%d/%m/%Y')`"
+output:
+  html_document:
+    toc: true
+    df_print: paged
 ---
 
-```{r}
-knitr::opts_chunk$set(echo = TRUE)
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```
+
+```{r librerias}
 library(tidyverse)   
 library(jsonlite)    
-library(tidyjson) 
-
-
+library(tidyjson)    
 ```
 
 
-PREGUNTA 2
+# Pregunta 2 - Importación de datos
 
-2.1- Importar archivo 'pacientes.json'
+## 2.1 Importacion  Pacientes
 
 ```{r}
-pacientes<-fromJSON("../INPUT/pacientes.json", simplifyVector = FALSE)
+pacientes_raw <- fromJSON("../INPUT/pacientes.json",
+                          simplifyVector = FALSE)
 
 ```
-
 
 
 ```{r}
 
+
+
+length(pacientes_raw)               
+str(pacientes_raw[[1]])             
+sapply(pacientes_raw[[1]], class)   
+sapply(pacientes_raw[[1]]$ingreso, class)   
 ```
+
+**¿Cuántos pacientes hay? ¿Qué atributo contiene información anidada y qué variables incluye?**
+
+Hay 40 pacientes. El atributo que contiene información anidada es ingreso ya que contiene 2 variables que son 'servicio' y 'dias_estancia'.
+
+
+
+
+
+
+Ahora lo convierto en un tibble con todos los pacientes y sus atributos en columnas (`flatten = TRUE` aplana el atributo anidado `ingreso`):
+
+
+
+## 2.2 Importación Analíticas
+
+
+
+```{r}
+analiticas <- read_delim(
+  "INPUT/DATA/analiticas.csv",
+  delim = ";",
+  na = c("", "NA", "-99", "ND"),
+  col_types = cols(
+    paciente_id = col_character(),
+    visita = col_integer(),
+    glucosa = col_double(),
+    colesterol = col_double(),
+    hemoglobina = col_double()
+  )
+)
+
+# Por si hubiera otros valores negativos no válidos
+analiticas <- analiticas %>%
+  mutate(across(c(glucosa, colesterol, hemoglobina), ~ if_else(.x < 0, NA_real_, .x)))
+
+str(analiticas)
+glimpse(analiticas)
+```
+
+
+
+#3. Union tablas
+
+
+
+```{r}
+# Unión con left_join 
+datos_left <- pacientes %>%
+  left_join(analiticas, by = c("id_paciente" = "paciente_id"))
+
+# Unión con inner_join
+datos_inner <- pacientes %>%
+  inner_join(analiticas, by = c("id_paciente" = "paciente_id"))
+
+# Número de filas de cada resultado
+nrow(datos_left)
+nrow(datos_inner)
+```
+
+
+
+
+
 
 
