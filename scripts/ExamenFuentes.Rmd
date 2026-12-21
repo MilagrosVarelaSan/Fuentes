@@ -8,11 +8,11 @@ output:
     df_print: paged
 ---
 
-
-
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+```{r}
 ```
+
+
+
 
 ```{r librerias}
 library(tidyverse)   
@@ -26,7 +26,7 @@ library(tidyjson)
 ## 2.1 Importacion  Pacientes
 
 ```{r}
-pacientes_raw <- fromJSON("../INPUT/pacientes.json",
+pacientes <- fromJSON("../INPUT/pacientes.json",
                           simplifyVector = FALSE)
 
 ```
@@ -36,10 +36,10 @@ pacientes_raw <- fromJSON("../INPUT/pacientes.json",
 
 
 
-length(pacientes_raw)               
-str(pacientes_raw[[1]])             
-sapply(pacientes_raw[[1]], class)   
-sapply(pacientes_raw[[1]]$ingreso, class)   
+length(pacientes)               
+str(pacientes[[1]])             
+sapply(pacientes[[1]], class)   
+sapply(pacientes[[1]]$ingreso, class)   
 ```
 
 **¿Cuántos pacientes hay? ¿Qué atributo contiene información anidada y qué variables incluye?**
@@ -47,11 +47,6 @@ sapply(pacientes_raw[[1]]$ingreso, class)
 Hay 40 pacientes. El atributo que contiene información anidada es ingreso ya que contiene 2 variables que son 'servicio' y 'dias_estancia'.
 
 
-
-
-
-
-Ahora lo convierto en un tibble con todos los pacientes y sus atributos en columnas (`flatten = TRUE` aplana el atributo anidado `ingreso`):
 
 
 
@@ -73,7 +68,7 @@ analiticas <- read_delim(
   )
 )
 
-# Por si hubiera otros valores negativos no válidos
+
 analiticas <- analiticas %>%
   mutate(across(c(glucosa, colesterol, hemoglobina), ~ if_else(.x < 0, NA_real_, .x)))
 
@@ -86,13 +81,12 @@ glimpse(analiticas)
 #3. Union tablas
 
 
-
 ```{r}
-# Unión con left_join 
+# Unión left_join 
 datos_left <- pacientes %>%
   left_join(analiticas, by = c("id_paciente" = "paciente_id"))
 
-# Unión con inner_join
+# Unión  inner_join
 datos_inner <- pacientes %>%
   inner_join(analiticas, by = c("id_paciente" = "paciente_id"))
 
@@ -101,8 +95,39 @@ nrow(datos_left)
 nrow(datos_inner)
 ```
 
+##3.2
 
 
+
+
+
+#4. Visualización
+
+```{r}
+ 
+datos_plot <- datos_inner %>%
+  pivot_longer(
+    cols = c(colesterol, glucosa, hemoglobina),
+    names_to = "analitica",
+    values_to = "valor"
+  )
+
+
+ggplot(datos_plot, aes(x = sexo, y = valor, fill = ingreso.servicio)) +
+  geom_boxplot() +
+  facet_wrap(~ analitica, scales = "free_y") +
+  labs(
+    x = "Sexo",
+    y = "Valor de la analítica",
+    fill = "Servicio de ingreso"
+  ) +
+  scale_fill_grey(start = 0.8, end = 0.4) +
+  theme_bw() +
+  theme(
+    strip.background = element_rect(fill = "grey85"),
+    legend.position = "right"
+  )
+```
 
 
 
